@@ -1,0 +1,48 @@
+name: "ImpulseWatch CI/CD Action"
+description: "Deploy-safe maintenance windows, scheduled cron heartbeats, and post-deploy uptime health gates powered by ImpulseWatch."
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  action:
+    description: "Operation to run: maintenance-start | maintenance-end | heartbeat-ping | wait-healthy"
+    required: true
+  api_key:
+    description: "ImpulseWatch org API key (required for maintenance-* and wait-healthy)"
+    required: false
+  api_base_url:
+    description: "Optional ImpulseWatch API base URL"
+    required: false
+    default: "https://api.impulsewatch.io"
+  heartbeat_token:
+    description: "Heartbeat monitor token (required for heartbeat-ping)"
+    required: false
+  title:
+    description: "Maintenance window title (for maintenance-start)"
+    required: false
+    default: "CI/CD Deployment"
+  duration_minutes:
+    description: "Maintenance window duration in minutes (for maintenance-start)"
+    required: false
+    default: "15"
+  window_id:
+    description: "Maintenance window ID to close (for maintenance-end)"
+    required: false
+  monitor_ids:
+    description: "Comma-separated monitor UUIDs (for maintenance-start or wait-healthy)"
+    required: false
+  timeout_seconds:
+    description: "Max wait seconds for wait-healthy"
+    required: false
+    default: "60"
+
+outputs:
+  window_id:
+    description: "Created maintenance window ID (from maintenance-start)"
+  healthy:
+    description: "true if wait-healthy confirmed all target monitors up"
+
+runs:
+  using: "node20"
+  main: "index.mjs"
