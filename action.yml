@@ -44,5 +44,5 @@ outputs:
     description: "true if wait-healthy confirmed all target monitors up"
 
 runs:
-  using: "node20"
+  using: "node24"
   main: "index.mjs"

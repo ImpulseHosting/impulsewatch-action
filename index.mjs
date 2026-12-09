@@ -12,7 +12,12 @@ function getInput(name, fallback = "") {
 function setOutput(name, value) {
   const outPath = process.env.GITHUB_OUTPUT;
   if (outPath) {
-    appendFileSync(outPath, `${name}=${String(value)}\n`, "utf8");
+    // Strip CR/LF and NUL characters so API responses cannot inject extra GITHUB_OUTPUT keys (Mythos §5).
+    const cleanName = String(name || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    const cleanVal = String(value ?? "").replace(/[\r\n\0]+/g, " ").trim();
+    if (cleanName) {
+      appendFileSync(outPath, `${cleanName}=${cleanVal}\n`, "utf8");
+    }
   }
 }
 
@@ -29,7 +34,7 @@ async function apiRequest(fetchImpl, baseUrl, apiKey, method, path, body = undef
   const headers = {
     Authorization: `Bearer ${apiKey}`,
     Accept: "application/json",
-    "User-Agent": "impulsewatch-github-action/1.0.0",
+    "User-Agent": "impulsewatch-github-action/1.0.1",
   };
   const init = { method, headers };
   if (body !== undefined) {
@@ -65,7 +70,7 @@ export async function runAction(opts = {}) {
     if (!token) throw new Error("heartbeat_token input is required for heartbeat-ping");
     const res = await fetchImpl(`${heartbeatBaseUrl.replace(/\/+$/, "")}/ping/${safeId(token, "heartbeat_token")}`, {
       method: "POST",
-      headers: { "User-Agent": "impulsewatch-github-action/1.0.0" },
+      headers: { "User-Agent": "impulsewatch-github-action/1.0.1" },
     });
     if (!res.ok) throw new Error(`Heartbeat ping failed with HTTP ${res.status}`);
     return { ok: true, action };
