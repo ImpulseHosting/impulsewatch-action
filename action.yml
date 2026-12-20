@@ -1,5 +1,5 @@
 name: "ImpulseWatch CI/CD Action"
-description: "Deploy-safe maintenance windows, deploy markers, AI post-deploy regression guards, setup audits, and cron heartbeats powered by ImpulseWatch."
+description: "Deploy-safe maintenance windows, health gates, deploy markers, AI regression guards, setup audits & heartbeats."
 branding:
   icon: "activity"
   color: "blue"
