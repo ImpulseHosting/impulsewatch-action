@@ -1,8 +1,10 @@
 # ImpulseWatch GitHub Action
 
-Deploy-safe maintenance windows, release markers, AI post-deploy regression guards, infrastructure setup audits, uptime health gates, and scheduled cron heartbeats powered by **ImpulseWatch**.
+Official CI/CD GitHub Action (`v1` / `v1.1.0`) for **[ImpulseWatch](https://impulsewatch.io)** — automate deploy-safe maintenance windows, release markers, AI post-deploy regression guards, infrastructure setup audits, uptime health gates, and scheduled cron heartbeats directly from GitHub Workflows.
 
-Docs: https://docs.impulsewatch.io/developers/sdks#github-action
+**ImpulseWatch** unifies **5-region quorum uptime** (Post-Quantum mTLS 1.3), **Playwright Chrome synthetics**, **0-credit Live SRE Incident Diagnosis** ("What happened?" + "How to fix it"), **75-vendor Vendor Radar**, **Status Pages v2**, 9-check security, Linux server agents, and cookie-free RUM on flat transparent tiers with **zero per-seat tax**.
+
+**Links:** [Homepage](https://impulsewatch.io) · [Pricing](https://impulsewatch.io/pricing) · [Docs](https://docs.impulsewatch.io) ([GitHub Action Guide](https://docs.impulsewatch.io/developers/sdks#github-action)) · [llms.txt](https://impulsewatch.io/llms.txt)
 
 ## Supported Modes (7)
 
