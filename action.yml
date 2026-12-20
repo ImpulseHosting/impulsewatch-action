@@ -1,15 +1,15 @@
 name: "ImpulseWatch CI/CD Action"
-description: "Deploy-safe maintenance windows, scheduled cron heartbeats, and post-deploy uptime health gates powered by ImpulseWatch."
+description: "Deploy-safe maintenance windows, deploy markers, AI post-deploy regression guards, setup audits, and cron heartbeats powered by ImpulseWatch."
 branding:
   icon: "activity"
   color: "blue"
 
 inputs:
   action:
-    description: "Operation to run: maintenance-start | maintenance-end | heartbeat-ping | wait-healthy"
+    description: "Operation to run: maintenance-start | maintenance-end | heartbeat-ping | wait-healthy | record-deploy | post-deploy-guard | setup-audit"
     required: true
   api_key:
-    description: "ImpulseWatch org API key (required for maintenance-* and wait-healthy)"
+    description: "ImpulseWatch org API key (or set IMPULSEWATCH_API_KEY env var)"
     required: false
   api_base_url:
     description: "Optional ImpulseWatch API base URL"
@@ -18,10 +18,13 @@ inputs:
   heartbeat_token:
     description: "Heartbeat monitor token (required for heartbeat-ping)"
     required: false
-  title:
-    description: "Maintenance window title (for maintenance-start)"
+  name:
+    description: "Maintenance window name (for maintenance-start)"
     required: false
     default: "CI/CD Deployment"
+  title:
+    description: "Deprecated alias for name (for maintenance-start)"
+    required: false
   duration_minutes:
     description: "Maintenance window duration in minutes (for maintenance-start)"
     required: false
@@ -30,18 +33,78 @@ inputs:
     description: "Maintenance window ID to close (for maintenance-end)"
     required: false
   monitor_ids:
-    description: "Comma-separated monitor UUIDs (for maintenance-start or wait-healthy)"
+    description: "Comma-separated monitor UUIDs (for maintenance-start, wait-healthy, record-deploy, post-deploy-guard, or setup-audit)"
     required: false
   timeout_seconds:
     description: "Max wait seconds for wait-healthy"
     required: false
     default: "60"
+  service:
+    description: "Service name (for record-deploy; defaults to repository name)"
+    required: false
+  environment:
+    description: "Target environment (for record-deploy)"
+    required: false
+    default: "production"
+  commit_sha:
+    description: "Git commit SHA (for record-deploy; defaults to GITHUB_SHA)"
+    required: false
+  pr_number:
+    description: "Pull request number (for record-deploy)"
+    required: false
+  pr_title:
+    description: "Pull request or release title (for record-deploy)"
+    required: false
+  author:
+    description: "Release author (for record-deploy; defaults to GITHUB_ACTOR)"
+    required: false
+  changed_files:
+    description: "Comma-separated changed file paths (for record-deploy)"
+    required: false
+  diff_summary:
+    description: "Short diff or release summary (for record-deploy)"
+    required: false
+  deploy_id:
+    description: "Deploy UUID returned by record-deploy (for post-deploy-guard)"
+    required: false
+  guard_wait_seconds:
+    description: "Seconds to wait after deploy before checking regressions (for post-deploy-guard)"
+    required: false
+    default: "0"
+  analyze_on_failure:
+    description: "Run ImpulseWatch AI analysis when post-deploy-guard detects an incident or anomaly (true|false)"
+    required: false
+    default: "true"
+  config_files:
+    description: "Comma-separated relative config file paths to audit (for setup-audit)"
+    required: false
+  config_kind:
+    description: "Config category for setup-audit: nginx | caddy | docker | kubernetes | cloudflare | dns_tls | app_config | other"
+    required: false
+    default: "other"
+  notes:
+    description: "Optional focus question or context (for setup-audit or post-deploy-guard)"
+    required: false
+  fail_on_severity:
+    description: "Fail setup-audit when severity meets or exceeds threshold: critical | high | none"
+    required: false
+    default: "none"
 
 outputs:
   window_id:
     description: "Created maintenance window ID (from maintenance-start)"
   healthy:
-    description: "true if wait-healthy confirmed all target monitors up"
+    description: "true if wait-healthy or post-deploy-guard confirmed all targets healthy"
+  deploy_id:
+    description: "Recorded deploy UUID (from record-deploy)"
+  brief_id:
+    description: "Generated AI brief UUID (from post-deploy-guard or setup-audit)"
+  brief_summary:
+    description: "Root cause or audit summary"
+  severity:
+    description: "Assessed severity (low|medium|high|critical)"
+  console_url:
+    description: "Direct link to the AI Intelligence brief in app.impulsewatch.io"
 
 runs:
   using: "node24"
